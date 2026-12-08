@@ -11,7 +11,6 @@ class NumberGeneratorPage extends StatefulWidget {
 
 class _NumberGeneratorPageState extends State<NumberGeneratorPage> {
   final random = Random();
-
   int left = 40, right = 90, correct = 0, incorrect = 0, rounds = 0;
   bool finished = false;
 
@@ -22,19 +21,16 @@ class _NumberGeneratorPageState extends State<NumberGeneratorPage> {
     } while (left == right);
   }
 
-  void select(bool chooseRight) {
+  void select(bool isRight) {
     if (finished) return;
-
     setState(() {
-      if ((chooseRight ? right : left) >
-          (chooseRight ? left : right)) {
+      if ((isRight ? right : left) > (isRight ? left : right)) {
         correct++;
       } else {
         incorrect++;
       }
-
       rounds++;
-      if (rounds == 10) {
+      if (correct == 5 || incorrect == 5 || rounds == 10) {
         finished = true;
       } else {
         generate();
@@ -53,6 +49,12 @@ class _NumberGeneratorPageState extends State<NumberGeneratorPage> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    generate();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Number Generator')),
@@ -61,40 +63,49 @@ class _NumberGeneratorPageState extends State<NumberGeneratorPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('Round ${rounds + (finished ? 0 : 1)} / 10'),
-            const SizedBox(height: 25),
+            Text('Round $rounds / 10', style: const TextStyle(fontSize: 18)),
+            const SizedBox(height: 30),
             Row(children: [
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: finished ? null : () => select(false),
-                  child: Text('LEFT\n$left'),
+              for (int i = 0; i < 2; i++)
+                Expanded(
+                  child: Center(
+                    child: InkWell(
+                      onTap: finished ? null : () => select(i == 1),
+                      child: Container(
+                        width: 130,
+                        height: 130,
+                        margin: const EdgeInsets.all(5),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: i == 0 ? Colors.blue : Colors.deepOrange,
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          '${i == 0 ? left : right}',
+                          style: const TextStyle(
+                            fontSize: 38,
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 15),
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: finished ? null : () => select(true),
-                  child: Text('RIGHT\n$right'),
-                ),
-              ),
             ]),
-            const SizedBox(height: 25),
-            Text('Correct: $correct'),
-            Text('Incorrect: $incorrect'),
+            const SizedBox(height: 30),
+            Text('Correct: $correct', style: const TextStyle(color: Colors.green, fontSize: 20)),
+            Text('Incorrect: $incorrect', style: const TextStyle(color: Colors.red, fontSize: 20)),
             const SizedBox(height: 20),
             if (finished)
               Text(
-                correct >= 5 ? 'YOU WON!' : 'YOU LOST!',
-                style: const TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                ),
+                correct == incorrect
+                    ? 'GAME OVER!'
+                    : correct > incorrect ? 'YOU WON!' : 'YOU LOST!',
+                style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
               ),
             const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: reset,
-              child: const Text('RESET GAME'),
-            ),
+            ElevatedButton(onPressed: reset, child: const Text('RESET')),
           ],
         ),
       ),
