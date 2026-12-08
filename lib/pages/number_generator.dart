@@ -1,35 +1,38 @@
 
-import 'dart:math';
 import 'package:flutter/material.dart';
 
 class NumberGeneratorPage extends StatefulWidget {
   const NumberGeneratorPage({super.key});
 
   @override
-  State<NumberGeneratorPage> createState() => _NumberGeneratorPageState();
+  State<NumberGeneratorPage> createState() =>
+      _NumberGeneratorPageState();
 }
 
 class _NumberGeneratorPageState extends State<NumberGeneratorPage> {
-  final random = Random();
-  int left = 40, right = 90, correct = 0, incorrect = 0, rounds = 0;
+  int left = 40, right = 90;
+  int correct = 0, incorrect = 0, rounds = 0;
   bool finished = false;
 
   void generate() {
-    left = random.nextInt(100) + 1;
-    do {
-      right = random.nextInt(100) + 1;
-    } while (left == right);
+    left = (left + 17) % 100 + 1;
+    right = (right + 23) % 100 + 1;
+
+    if (left == right) right = right % 100 + 1;
   }
 
   void select(bool isRight) {
     if (finished) return;
+
     setState(() {
       if ((isRight ? right : left) > (isRight ? left : right)) {
         correct++;
       } else {
         incorrect++;
       }
+
       rounds++;
+
       if (correct == 5 || incorrect == 5 || rounds == 10) {
         finished = true;
       } else {
@@ -40,72 +43,49 @@ class _NumberGeneratorPageState extends State<NumberGeneratorPage> {
 
   void reset() {
     setState(() {
+      left = 40;
+      right = 90;
       correct = 0;
       incorrect = 0;
       rounds = 0;
       finished = false;
-      generate();
     });
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    generate();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Number Generator')),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
+      body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('Round $rounds / 10', style: const TextStyle(fontSize: 18)),
-            const SizedBox(height: 30),
-            Row(children: [
-              for (int i = 0; i < 2; i++)
-                Expanded(
-                  child: Center(
-                    child: InkWell(
-                      onTap: finished ? null : () => select(i == 1),
-                      child: Container(
-                        width: 130,
-                        height: 130,
-                        margin: const EdgeInsets.all(5),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: i == 0 ? Colors.blue : Colors.deepOrange,
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          '${i == 0 ? left : right}',
-                          style: const TextStyle(
-                            fontSize: 38,
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+            Text('Round $rounds / 10'),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ElevatedButton(
+                  onPressed: finished ? null : () => select(false),
+                  child: Text('$left'),
                 ),
-            ]),
-            const SizedBox(height: 30),
-            Text('Correct: $correct', style: const TextStyle(color: Colors.green, fontSize: 20)),
-            Text('Incorrect: $incorrect', style: const TextStyle(color: Colors.red, fontSize: 20)),
-            const SizedBox(height: 20),
+                const SizedBox(width: 20),
+                ElevatedButton(
+                  onPressed: finished ? null : () => select(true),
+                  child: Text('$right'),
+                ),
+              ],
+            ),
+            Text('Correct: $correct'),
+            Text('Incorrect: $incorrect'),
             if (finished)
               Text(
-                correct == incorrect
-                    ? 'GAME OVER!'
-                    : correct > incorrect ? 'YOU WON!' : 'YOU LOST!',
-                style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                correct >= 5 ? 'YOU WON!' : 'YOU LOST!',
+                style: const TextStyle(fontSize: 25),
               ),
-            const SizedBox(height: 20),
-            ElevatedButton(onPressed: reset, child: const Text('RESET')),
+            ElevatedButton(
+              onPressed: reset,
+              child: const Text('RESET'),
+            ),
           ],
         ),
       ),
